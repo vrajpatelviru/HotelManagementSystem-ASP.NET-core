@@ -1,0 +1,69 @@
+﻿@*
+  Admin layout: navbar + sidebar + a RenderBody() for content.
+  Place this file in Views/Shared and use Layout = "~/Views/Shared/_AdminLayout.cshtml" in admin views.
+*@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>@ViewData["Title"] - Admin</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/icon/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/admin.css" />
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body>
+    <!-- navbar -->
+    <nav class="navbar navbar-dark bg-dark fixed-top">
+        <div class="container-fluid ">
+            <button class="btn btn-light" id="toggleSidebar"><i class="bi bi-list"></i></button>
+            <span class="navbar-brand">Admin Panel</span>
+            <a href="/admin/logout" class="btn btn-danger">
+                <i class="bi bi-box-arrow-right"></i>
+            </a>
+        </div>
+    </nav>
+
+    <!-- sidebar -->
+    <div class="sidebar bg-dark text-white" id="sidebar">
+        <nav class="nav flex-column p-3">
+            <a class="nav-link text-white @(ViewData["ActivePage"] == "Dashboard" ? "active" : "")" href="/admin/dashboard">
+                <i class="bi bi-house"></i> Dashboard
+            </a>
+            <a class="nav-link text-white" href="~/admin/hotels"><i class="bi bi-building"></i> Hotels</a>
+            <a class="nav-link text-white" href="~/admin/rooms"><i class="bi bi-door-open"></i> Rooms</a>
+            <a class="nav-link text-white" href="~/admin/bookings"><i class="bi bi-journal"></i> Bookings</a>
+            <a class="nav-link text-white" href="~/admin/checkin"><i class="bi bi-person-check"></i> Check In</a>
+            <a class="nav-link text-white" href="~/admin/checkout"><i class="bi bi-person-dash"></i> Check Out</a>
+            <a class="nav-link text-white" href="~/admin/payments"><i class="bi bi-credit-card"></i> Payments</a>
+            <a class="nav-link text-white" href="~/admin/reports"><i class="bi bi-bar-chart"></i> Reports</a>
+            <a class="nav-link text-white" href="~/admin/guest_search"><i class="bi bi-search"></i> Search</a>
+            <a class="nav-link text-white" href="~/admin/refunds"><i class="bi bi-arrow-repeat"></i> Refund Requests</a>
+            <a class="nav-link text-white" href="~/admin/reviews"><i class="bi bi-star"></i> Reviews</a>
+            <a class="nav-link text-white" href="~/Feedback"><i class="bi bi-chat"></i> Feedback</a>
+            
+
+
+           
+        </nav>
+    </div>
+
+    <!-- main content -->
+    <div class="content p-4 m-4" id="main-content">
+        @RenderBody()
+    </div>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const toggleButton = document.getElementById('toggleSidebar');
+
+        toggleButton.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+﻿@model HotelManagementSystem.Models.Billing
+
+@{
+    ViewData["Title"] = "Invoice";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+@if (Model == null || Model.booking == null)
+{
+    <div class="alert alert-danger m-4">
+        Billing or booking data not available.
+    </div>
+    return;
+}
+
+<div class="container mt-4">
+    <div class="card p-4 shadow">
+        <h2 class="text-center mb-3">Invoice of @Model.booking.hotel?.name</h2>
+        <hr />
+
+        <p><strong>Hotel:</strong> @Model.booking.hotel?.name</p>
+        <p><strong>Booking ID:</strong> @Model.booking_id</p>
+        <p><strong>Guest Name:</strong> @Model.guest_name</p>
+        <p><strong>Room Number:</strong> @Model.room_number</p>
+
+        <p><strong>Total Amount:</strong> ₹@Model.total_amount</p>
+
+        <!-- BOOKING TYPE (NO booking_source) -->
+        <p>
+            <strong>Booking Type:</strong>
+            @if (Model.user_id != null)
+            {
+                <span class="badge bg-success">USER BOOKING</span>
+            }
+            else
+            {
+                <span class="badge bg-danger">ADMIN BOOKING</span>
+            }
+        </p>
+
+        <!-- REFUND SECTION -->
+        @if (Model.user_id != null)
+        {
+            <p><strong>Refund Status:</strong> @Model.refund_status</p>
+
+            @if (Model.refund_amount > 0)
+            {
+                <p class="text-success">
+                    <strong>Refund Amount:</strong> ₹@Model.refund_amount
+                </p>
+                <p class="text-danger">
+                    <strong>Cancellation Charge:</strong> ₹@Model.cancle_charge
+                </p>
+            }
+        }
+        else
+        {
+            <p class="text-muted">
+                <strong>Refund:</strong> Not applicable for admin booking
+            </p>
+        }
+
+        <p><strong>Payment Type:</strong> @Model.payment_type</p>
+        <p><strong>Payment Status:</strong> @Model.payment_status</p>
+        <p>
+            <strong>Bill Date:</strong>
+            @Model.bill_date.ToString("dd MMM yyyy hh:mm tt")
+        </p>
+
+        <div class="text-center mt-3">
+            <button onclick="window.print()" class="btn btn-primary">
+                Print
+            </button>
+            <a href="javascript:history.back()" class="btn btn-danger ms-2">
+                Back
+            </a>
+        </div>
+    </div>
+</div>

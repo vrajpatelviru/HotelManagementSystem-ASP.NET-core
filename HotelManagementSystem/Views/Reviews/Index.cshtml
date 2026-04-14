@@ -1,0 +1,49 @@
+﻿@model List<HotelManagementSystem.Models.Review>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<div class="container mt-4">
+<h3 class="mb-4">Guest Reviews</h3>
+
+@if (Model == null || !Model.Any())
+{
+    <p class="text-muted">No reviews found.</p>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Hotel</th>
+                <th>User</th>
+                <th>Rating</th>
+                <th>Comment</th>
+                <th>Date</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.hotel?.name</td>
+                    <td>@r.user?.name</td>
+                    <td>⭐ @r.rating</td>
+                    <td>@r.comment</td>
+                    <td>@r.created_at.ToString("dd MMM yyyy")</td>
+                    <td>
+                        <form asp-action="Delete" method="post"
+                              onsubmit="return confirm('Delete this review?');">
+                            <input type="hidden" name="id" value="@r.review_id" />
+                            <button class="btn btn-sm btn-danger">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+</div>

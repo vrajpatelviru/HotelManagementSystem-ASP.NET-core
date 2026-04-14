@@ -1,0 +1,186 @@
+﻿@using HotelManagementSystem.Models
+
+@{
+    ViewData["Title"] = "Find Guest";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var guests = ViewBag.Guests as List<Booking>;
+    var bookings = ViewBag.Bookings as List<Booking>;
+    var bills = ViewBag.Bills as List<Billing>;
+    string search = ViewBag.Search as string;
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">👤 Find Guest</h2>
+
+    <!-- SEARCH FORM -->
+    <form method="get" class="card p-4 shadow-sm mb-4">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-bold">
+                    Search by Name / Phone / ID Proof
+                </label>
+                <input type="text"
+                       name="search"
+                       class="form-control"
+                       placeholder="Enter guest name, phone or ID proof"
+                       value="@search"
+                       required />
+            </div>
+
+            <div class="col-md-2 align-self-end">
+                <button class="btn btn-primary w-100">Search</button>
+            </div>
+
+            <div class="col-md-2 align-self-end">
+                <a href="/admin/dashboard" class="btn btn-danger w-100">Back</a>
+            </div>
+        </div>
+    </form>
+
+    @* ===================== RESULTS ===================== *@
+
+    @if (guests != null && guests.Any())
+    {
+        foreach (var g in guests)
+        {
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0">Guest: @g.guest_name</h5>
+                </div>
+
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <strong>📞 Phone:</strong> @g.guest_phone
+                        </div>
+                        <div class="col-md-4">
+                            <strong>🪪 ID Proof:</strong> @g.guest_idproof
+                        </div>
+                        <div class="col-md-4">
+                            <strong>User ID:</strong> @(g.user_id ?? 0)
+                        </div>
+                    </div>
+
+                    <!-- BOOKING HISTORY -->
+                    <h6 class="fw-bold mb-2">🏨 Booking History</h6>
+
+                    @{
+                        var guestBookings = bookings?
+                        .Where(b => b.guest_name == g.guest_name)
+                        .ToList();
+                    }
+
+                    @if (guestBookings != null && guestBookings.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Booking ID</th>
+                                        <th>Hotel</th>
+                                        <th>Room Type</th>
+                                        <th>Room No</th>
+                                        <th>Check-In</th>
+                                        <th>Check-Out</th>
+                                        <th>Status</th>
+                                        <th>Total ₹</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var b in guestBookings)
+                                    {
+                                        <tr>
+                                            <td>@b.booking_id</td>
+                                            <td>@b.hotel?.name</td>
+                                            <td>@b.room?.type_name</td>
+                                            <td>@b.room_number</td>
+                                            <td>@b.check_in?.ToString("dd MMM yyyy")</td>
+                                            <td>@b.check_out?.ToString("dd MMM yyyy")</td>
+                                            <td>@b.status</td>
+                                            <td>₹@b.total_amount</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            No bookings found for this guest.
+                        </div>
+                    }
+
+                    <hr />
+
+                    <!-- BILLING HISTORY -->
+                    <h6 class="fw-bold mt-3 mb-2">💳 Billing History</h6>
+
+                    @{
+                        var guestBills = bills?
+                        .Where(p => p.guest_name == g.guest_name)
+                        .ToList();
+                    }
+
+                    @if (guestBills != null && guestBills.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-striped">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Bill ID</th>
+                                        <th>Hotel</th>
+                                        <th>Amount ₹</th>
+                                        <th>Status</th>
+                                        <th>Bill Date</th>
+                                        <th>Invoice</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var p in guestBills)
+                                    {
+                                        var badge = p.payment_status == "paid" ? "success"
+                                        : p.payment_status == "pending" ? "warning"
+                                        : "danger";
+
+                                        <tr>
+                                            <td>@p.bill_id</td>
+                                            <td>@p.booking?.hotel?.name</td>
+                                            <td>₹@p.total_amount</td>
+                                            <td>
+                                                <span class="badge bg-@badge text-uppercase">
+                                                    @p.payment_status
+                                                </span>
+                                            </td>
+                                            <td>@p.bill_date.ToString("dd MMM yyyy")</td>
+                                            <td class="text-center">
+                                                <a href="/admin/guest-search-invoice/@p.booking_id"
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    🧾 Invoice
+                                                </a>
+
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            No billing records found for this guest.
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+    else if (!string.IsNullOrEmpty(search))
+    {
+        <div class="alert alert-danger text-center">
+            ❌ No guest found for “@search”
+        </div>
+    }
+</div>

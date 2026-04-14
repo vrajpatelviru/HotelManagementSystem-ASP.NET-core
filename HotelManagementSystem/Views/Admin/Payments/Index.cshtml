@@ -1,0 +1,132 @@
+﻿@model List<HotelManagementSystem.Models.Billing>
+
+@{
+    ViewData["Title"] = "Payments";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">Payments</h2>
+
+    <!-- FILTER FORM -->
+    <form method="get" class="card p-4 mb-4">
+        <div class="row g-3">
+
+            <div class="col-md-3">
+                <label class="form-label fw-bold">Hotel</label>
+                <select name="hotel_id" class="form-select">
+                    <option value="">All Hotels</option>
+                    @foreach (var h in (List<HotelManagementSystem.Models.Hotel>)ViewBag.Hotels)
+                    {
+                        <option value="@h.hotel_id"
+                                selected="@(Context.Request.Query["hotel_id"] == h.hotel_id.ToString())">
+                            @h.name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Type</label>
+                <select name="type" class="form-select">
+                    <option value="">All</option>
+                    <option value="online" selected="@(Context.Request.Query["type"] == "online")">Online</option>
+                    <option value="offline" selected="@(Context.Request.Query["type"] == "offline")">Offline</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All</option>
+                    <option value="paid" selected="@(Context.Request.Query["status"] == "paid")">Paid</option>
+                    <option value="pending" selected="@(Context.Request.Query["status"] == "pending")">Pending</option>
+                    <option value="unpaid" selected="@(Context.Request.Query["status"] == "unpaid")">Unpaid</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-bold">From</label>
+                <input type="date" name="from" class="form-control" onclick="this.showPicker()"
+                       value="@Context.Request.Query["from"]" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label fw-bold">To</label>
+                <input type="date" name="to" class="form-control" onclick="this.showPicker()"
+                       value="@Context.Request.Query["to"]" />
+            </div>
+
+            <div class="col-md-1 align-self-end">
+                <button class="btn btn-primary w-100">Go</button>
+            </div>
+        </div>
+    </form>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger text-center">@ViewBag.Error</div>
+    }
+
+    <!-- PAYMENT TABLE -->
+    @if (Model.Any())
+    {
+        decimal total = 0;
+
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Bill ID</th>
+                        <th>Guest</th>
+                        <th>Hotel</th>
+                        <th>Room No.</th>
+                        <th>Amount (₹)</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Bill Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        total += p.total_amount ?? 0;
+
+                        var badge = p.payment_status switch
+                        {
+                            "paid" => "success",
+                            "pending" => "warning",
+                            "unpaid" => "danger",
+                            _ => "secondary"
+                        };
+
+                        <tr>
+                            <td>@p.bill_id</td>
+                            <td>@p.guest_name</td>
+                            <td>@p.booking.hotel.name</td>
+                            <td>@p.room_number</td>
+                            <td>₹@p.total_amount</td>
+                            <td>@p.payment_type</td>
+                            <td>
+                                <span class="badge bg-@badge text-uppercase">
+                                    @p.payment_status
+                                </span>
+                            </td>
+                            <td>@p.bill_date.ToString("dd MMM yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <h5 class="text-end fw-bold mt-3">
+            Total Revenue: ₹@total
+        </h5>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center mt-3">
+            No payments found for this selection.
+        </div>
+    }
+</div>

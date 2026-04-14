@@ -1,0 +1,40 @@
+﻿/* FULL BACKGROUND IMAGE FOR LOGIN & REGISTER */
+.auth-bg {
+    position: fixed;
+    inset: 0;
+    background: url('../images/login-bg.jpg') center/cover no-repeat;
+    z-index: -1;
+}
+
+    .auth-bg::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(7px);
+    }
+
+/* REGISTRATION FORM CARD */
+.login-card {
+    max-width: 450px;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 1rem;
+}
+
+    .login-card .form-label {
+        font-weight: 500;
+    }
+
+    .login-card .form-control {
+        padding: 10px;
+    }
+
+/* Button effect (optional) */
+.btn-effect {
+    transition: 0.2s;
+}
+
+    .btn-effect:hover {
+        transform: scale(1.02);
+    }

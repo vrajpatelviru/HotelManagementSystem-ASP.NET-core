@@ -1,0 +1,125 @@
+﻿@using HotelManagementSystem.Models
+@model List<Hotel>
+
+@{
+    ViewData["Title"] = "Hotel List";
+    string location = ViewBag.Location ?? "";
+    string checkIn = ViewBag.CheckIn ?? "";
+    string checkOut = ViewBag.CheckOut ?? "";
+}
+
+<style>
+    .hotel-card {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .hotel-card img {
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+        }
+
+        .hotel-card .card-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hotel-card .bottom-section {
+            margin-top: auto;
+        }
+
+    body {
+        background-color: #f7f9fb;
+        font-family: "poppins", sans-serif;
+    }
+    /*NAVBAR*/
+    .navbar {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        background: #fff;
+    }
+
+    .navbar-brand img {
+        height: 40px;
+    }
+</style>
+<!-- NAVBAR COMES FROM _Layout -->
+<!-- LOCATION + DATE -->
+<div class="container mt-4">
+    <div class="filter-bar d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-1 fw-bold">
+                Hotels in @(string.IsNullOrEmpty(location) ? "all locations" : location)
+            </h5>
+            <small class="text-muted">
+                @if (!string.IsNullOrEmpty(checkIn) && !string.IsNullOrEmpty(checkOut))
+                {
+                    <text>From @checkIn to @checkOut</text>
+                }
+                else
+                {
+                    <text>Flexible Date</text>
+                }
+            </small>
+        </div>
+        <a href="/" class="btn btn-outline-secondary btn-sm">Change Search</a>
+    </div>
+</div>
+
+<!-- HOTEL LIST -->
+<div class="container mt-4">
+    <div class="row g-4 align-items-stretch">
+
+        @if (Model.Count > 0)
+        {
+            foreach (var row in Model)
+            {
+                <div class="col-md-4">
+                    <div class="card hotel-card">
+
+                        <img src="~/uploads/hotels/@row.hotel_image"
+                             onerror="this.src='/images/poster-home.jpg';">
+
+                        <div class="card-body">
+                            <h5 class="card-title mb-1">@row.name</h5>
+
+                            <p class="text-muted mb-1">
+                                <i class="bi bi-geo-alt"></i> @row.location
+                            </p>
+
+                            <p class="text-warning mb-2">
+                                ⭐ @row.rateing /5
+                            </p>
+
+                            <p class="text-secondary small">
+                                @row.description
+                            </p>
+
+                            <div class="d-flex justify-content-between align-items-center bottom-section">
+                                <span class="fw-bold text-primary">
+                                    From ₹2,000 / night
+                                </span>
+
+                                <a href="/Hotels/Details/@row.hotel_id"
+                                   class="btn btn-sm btn-outline-dark rounded-pill">
+                                    View
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center">
+                <div class="alert alert-warning mt-4">
+                    No hotel found in this location
+                </div>
+            </div>
+        }
+    </div>
+</div>
+

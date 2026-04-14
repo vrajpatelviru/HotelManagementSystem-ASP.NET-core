@@ -1,0 +1,48 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/icon/bootstrap-icons.min.css" />
+</head>
+<body class="bg-dark d-flex justify-content-center align-items-center vh-100">
+
+    <div class="card p-4 shadow" style="width:360px;">
+        <h4 class="text-center mb-3">Admin Login</h4>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        <form method="post">
+            <!-- Email -->
+            <div class="mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" name="Email" placeholder="Enter your email" required />
+            </div>
+
+            <!-- Password -->
+            <div class="mb-2">
+                <label class="form-label">Password</label>
+
+                <div style="position: relative;">
+                    <input type="password" id="password" name="Password"
+                           class="form-control" placeholder="Enter password" required />
+
+                    <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
+                       onclick="password.type = password.type==='password' ? 'text' : 'password'"
+                       style="cursor: pointer;">
+                    </i>
+                </div>
+            </div>
+            <button class="btn btn-dark w-100">Login</button>
+        </form>
+    </div>
+
+</body>
+</html>

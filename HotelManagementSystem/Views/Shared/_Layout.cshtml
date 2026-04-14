@@ -1,0 +1,140 @@
+﻿@using Microsoft.AspNetCore.Http
+@using Microsoft.AspNetCore.Authentication
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+    bool isSpecialPage =
+        (controller == "Auth" && action == "Login") ||
+        (controller == "Auth" && action == "Register");
+
+    var userAuth = await Context.AuthenticateAsync("UserAuth");
+    bool isUserLoggedIn = userAuth.Succeeded;
+    string userName = isUserLoggedIn ? userAuth.Principal.Identity.Name : "";
+}
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - StayEase</title>
+    <link rel="icon" type="image/png" href="~/images/log.png">
+
+    <!-- BOOTSTRAP -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!-- GLOBAL SITE STYLE -->
+    <link rel="stylesheet" href="~/css/site.css" />
+
+    <link rel="stylesheet" href="~/icon/bootstrap-icons.min.css" />
+
+    @RenderSection("Styles", required: false)
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+    @if (isSpecialPage)
+    {
+        <!-- Background ONLY for Login & Register -->
+        <div class="auth-bg"></div>
+    }
+
+    @if (!isSpecialPage)
+    {
+        <!-- NAVBAR -->
+        <nav class="navbar navbar-expand-lg sticky-top">
+            <div class="container">
+                <a href="/" class="navbar-brand d-flex align-items-center">
+                    <img src="~/images/logo.png" alt="stay ease" style="height:40px;">
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navmenu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse justify-content-end" id="navmenu">
+
+                    <ul class="navbar-nav align-items-center">
+                        <li class="nav-item"><a href="/" class="nav-link fw-semibold">Home</a></li>
+                        <li class="nav-item"><a href="/Home/About" class="nav-link fw-semibold">About</a></li>
+                        <li class="nav-item"><a href="/Hotels/List" class="nav-link fw-semibold">Hotels</a></li>
+
+
+                        @if (isUserLoggedIn)
+                        {
+                            <!-- USER LOGGED IN → SHOW PROFILE DROPDOWN -->
+                            <li class="nav-item dropdown">
+                                <a href="#" class="nav-link dropdown-toggle fw-semibold" data-bs-toggle="dropdown">
+                                    @userName
+                                </a>
+
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a href="/Profile" class="dropdown-item">Personal Info</a></li>
+                                    <li><a href="/Feedback/Create" class="dropdown-item">Feebback</a></li>
+                                    <li><a href="/Feedback/MyFeedback" class="dropdown-item">MyFeedback</a></li>
+                                    
+                                    
+
+                                    <li><hr class="dropdown-divider"></li>
+
+                                    <li><a href="/Auth/Logout" class="dropdown-item text-danger">Logout</a></li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <!-- USER NOT LOGGED IN → SHOW LOGIN + SIGNUP -->
+                            <li class="nav-item">
+                                <a href="/Auth/Login" class="nav-link fw-semibold">Login</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a href="/Auth/Register" class="nav-link fw-semibold">Signup</a>
+                            </li>
+                        }
+
+                    </ul>
+
+                </div>
+            </div>
+        </nav>
+
+    }
+
+    <!-- PAGE BODY -->
+    <main class="flex-fill pb-3">
+        @RenderBody()
+    </main>
+
+    @if (!isSpecialPage)
+    {
+        <footer class="text-center" style="background:#f6f3e8; color:#4469db; padding:10px 0;">
+            © 2025 StayEase. All rights reserved.
+
+            <div class="d-flex justify-content-center gap-4 mt-2">
+
+                <a href="/Home/Policies" style="color:#888; font-size:13px;">
+                    Policies
+                </a>
+
+                <a href="/admin/login" style="color:#888; font-size:13px;">
+                    Admin Login
+                </a>
+
+                <a href="/Home/About" style="color:#888; font-size:13px;">
+                    About Us
+                </a>
+            </div>
+        </footer>
+
+    }
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @RenderSection("Scripts", required: false)
+
+</body>
+</html>

@@ -1,0 +1,264 @@
+﻿@using HotelManagementSystem.Models
+@model (Hotel hotel, List<Room> rooms)
+
+@{
+    ViewData["Title"] = "Hotel Details";
+
+    var availableUnits = ViewBag.AvailableUnits as Dictionary<int, int>;
+    var reviews = ViewBag.Reviews as List<Review> ?? new List<Review>();
+    double avgRating = ViewBag.AvgRating ?? 0;
+    int reviewCount = ViewBag.ReviewCount ?? 0;
+
+    bool isUserLoggedIn =
+        User.Claims.Any(c => c.Type == System.Security.Claims.ClaimTypes.NameIdentifier);
+}
+<style>
+    body {
+        background-color: #f7f9fb;
+        font-family: "poppins", sans-serif;
+    }
+    /*NAVBAR*/
+    .navbar {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        background: #fff;
+    }
+
+    .navbar-brand img {
+        height: 40px;
+    }
+
+    body {
+        background-color: #f7f9fb;
+        font-family: "Poppins", sans-serif;
+    }
+
+    .hotel-header {
+        margin-top: 30px;
+    }
+
+    .hotel-image {
+        border-radius: 10px;
+        height: 350px;
+        width: 100%;
+        object-fit: cover;
+    }
+
+    .rating-badge {
+        background-color: #198754;
+        color: white;
+        border-radius: 5px;
+        padding: 4px 10px;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .service {
+        font-size: 1.5rem;
+    }
+
+    .room-card img {
+        height: 200px;
+        object-fit: cover;
+    }
+</style>
+
+<div class="container hotel-header">
+
+    <!-- ================= TOP ================= -->
+    <div class="row">
+        <div class="col-md-8">
+            <img src="~/uploads/hotels/@Model.hotel.hotel_image"
+                 class="hotel-image shadow-sm"
+                 onerror="this.src='/images/login-bg.jpg';" />
+        </div>
+
+        <div class="col-md-4 d-flex flex-column justify-content-center">
+            <span class="badge bg-danger mb-2 mt-3" style="width:70px;">Luxury</span>
+
+            <h2 class="fw-bold">@Model.hotel.name</h2>
+
+            <div class="mb-2">
+                ⭐ @avgRating / 5
+                <span class="rating-badge ms-2">@reviewCount Reviews</span>
+            </div>
+
+            <p class="text-muted">@Model.hotel.location</p>
+            <p class="small">@Model.hotel.description</p>
+            <p class="fw-semibold">@Model.hotel.address</p>
+        </div>
+    </div>
+
+    <!-- ================= ABOUT ================= -->
+    <div class="mt-4">
+        <h4>About this property</h4>
+        <p class="text-secondary">
+            Enjoy a relaxing stay with modern amenities and great hospitality.
+        </p>
+
+        <div class="row text-center mt-3">
+            <div class="col-md-3 col-6 mb-3"><div class="border rounded p-3 bg-white shadow-sm"><div class="service">🏊</div><p class="mt-2 mb-0 small">Outdoor Pool</p></div></div>
+            <div class="col-md-3 col-6 mb-3"><div class="border rounded p-3 bg-white shadow-sm"><div class="service">🍽️</div><p class="mt-2 mb-0 small">Restaurant</p></div></div>
+            <div class="col-md-3 col-6 mb-3"><div class="border rounded p-3 bg-white shadow-sm"><div class="service">🛜</div><p class="mt-2 mb-0 small">Free Wifi</p></div></div>
+            <div class="col-md-3 col-6 mb-3"><div class="border rounded p-3 bg-white shadow-sm"><div class="service">🅿️</div><p class="mt-2 mb-0 small">Parking</p></div></div>
+        </div>
+    </div>
+
+    <hr />
+
+    <!-- ================= REVIEWS ================= -->
+    <h4>⭐ Guest Reviews</h4>
+    @if (TempData["ReviewError"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ReviewError"]
+        </div>
+    }
+
+    @if (TempData["ReviewSuccess"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["ReviewSuccess"]
+        </div>
+    }
+
+    @if (reviews.Any())
+    {
+        foreach (var r in reviews)
+        {
+            <div class="bg-white p-3 rounded shadow-sm mb-3">
+                <strong>
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <span class="@(i <= r.rating ? "text-warning" : "text-muted")">★</span>
+                    }
+                </strong>
+
+                <p class="mb-1">@r.comment</p>
+                <small class="text-muted">– @r.user?.name</small>
+            </div>
+        }
+    }
+    else
+    {
+        <p class="text-muted">No reviews yet.</p>
+    }
+
+    <hr />
+
+    <!-- ================= WRITE REVIEW ================= -->
+    @if (isUserLoggedIn)
+    {
+        <h5>Write a Review</h5>
+
+        <form asp-controller="Reviews" asp-action="Create" method="post">
+            <input type="hidden" name="hotelId" value="@Model.hotel.hotel_id" />
+   
+
+
+            <select name="rating" class="form-select mb-2" required>
+                <option value="">Select Rating</option>
+                <option value="5">★★★★★</option>
+                <option value="4">★★★★</option>
+                <option value="3">★★★</option>
+                <option value="2">★★</option>
+                <option value="1">★</option>
+            </select>
+
+            <textarea name="comment" class="form-control mb-2" rows="3" required></textarea>
+
+            <button class="btn btn-success">Submit Review</button>
+        </form>
+    }
+    else
+    {
+        <a href="/Auth/Login?returnUrl=@Context.Request.Path"
+           class="btn btn-outline-primary">
+            Login to write a review
+        </a>
+    }
+
+    <hr />
+
+    <!-- ================= ROOMS ================= -->
+    <h3 class="mb-3">Available Rooms</h3>
+
+    <div class="row">
+        @foreach (var room in Model.rooms)
+        {
+            int count = availableUnits != null && availableUnits.ContainsKey(room.room_id)
+            ? availableUnits[room.room_id]
+            : 0;
+
+            <div class="col-md-4 mb-4">
+                <div class="card room-card shadow-sm">
+                    <img src="~/uploads/rooms/@room.room_image"
+                         class="card-img-top"
+                         onerror="this.src='/images/login-bg.jpg';" />
+
+                    <div class="card-body">
+                        <h5>@room.type_name</h5>
+                        <p><strong>Price:</strong> ₹@room.price</p>
+                        <p><strong>Capacity:</strong> @room.capacity Guest</p>
+                        <p><strong>Available:</strong> @count</p>
+
+                        @if (count > 0)
+                        {
+                            <a href="/Bookings/Create?hotelId=@Model.hotel.hotel_id&roomId=@room.room_id"
+                               class="btn btn-primary w-100">Book Now</a>
+                        }
+                        else
+                        {
+                            <button class="btn btn-secondary w-100" disabled>Fully Booked</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <hr />
+    <!-- ================= STAY & REFUND POLICY ================= -->
+    
+
+    
+    <div class="card p-3">
+    <section class="mt-5">
+
+        <h4 class="fw-bold mb-3">📜 Stay Policies</h4>
+
+        <p>
+            Check-in time is recorded when the guest is checked in by hotel staff.
+            This recorded time becomes the official start of the stay and is used
+            for calculating the total duration of accommodation.
+        </p>
+
+        <p>
+            Check-out must be completed before the same time on the selected
+            check-out date. For example, if a guest checks in at 10:00 PM,
+            the check-out deadline will be 10:00 PM on the check-out date.
+        </p>
+
+        <p>
+            Billing is generated based on the actual check-in and check-out
+            timestamps recorded by the hotel. Any stay beyond the allowed
+            check-out time may be treated as a late check-out and can result
+            in additional charges.
+        </p>
+
+        <p>
+            Cancellation and refund eligibility depends on booking type and timing.
+            Online bookings may qualify for partial refunds, while bookings created
+            directly by hotel staff are generally not eligible for refunds.
+        </p>
+
+    </section>
+
+
+    <p class="text-muted small m-2">
+        * Policies may vary during peak seasons or special offers.
+    </p>
+    </div>
+</div>
+
+
+
+

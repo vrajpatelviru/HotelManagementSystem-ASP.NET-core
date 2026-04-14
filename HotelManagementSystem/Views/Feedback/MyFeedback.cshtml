@@ -1,0 +1,51 @@
+﻿@using HotelManagementSystem.Models
+@model List<HotelManagementSystem.Models.Feedback>
+<style>
+    body {
+        background-color: #f7f9fb;
+        font-family: "Poppins", sans-serif;
+    }
+
+    .navbar {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        background: #fff;
+    }
+
+    .navbar-brand img {
+        height: 40px;
+    }
+</style>
+<div class="container mt-4 ">
+    <h3>My Feedback</h3>
+
+    @if (!Model.Any())
+    {
+        <p class="text-muted">No feedback submitted yet.</p>
+    }
+    else
+    {
+        foreach (var f in Model)
+        {
+            <div class="card mb-3">
+                <div class="card-body">
+                    <p><strong>You:</strong> @f.message</p>
+
+                    @if (!string.IsNullOrEmpty(f.admin_response))
+                    {
+                        <p class="text-success">
+                            <strong>Admin Reply:</strong> @f.admin_response
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Waiting for admin response…</p>
+                    }
+
+                    <small class="text-muted">
+                        @f.created_at.ToString("dd MMM yyyy")
+                    </small>
+                </div>
+            </div>
+        }
+    }
+</div>

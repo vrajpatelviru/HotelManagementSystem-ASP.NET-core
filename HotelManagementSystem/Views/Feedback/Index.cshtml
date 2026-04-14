@@ -1,0 +1,73 @@
+﻿@using HotelManagementSystem.Models
+@model List<HotelManagementSystem.Models.Feedback>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<style>
+    body {
+        background-color: #f7f9fb;
+        font-family: "Poppins", sans-serif;
+    }
+
+    .navbar {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        background: #fff;
+    }
+
+    .navbar-brand img {
+        height: 40px;
+    }
+</style>
+<div class="container mt-4">
+<h3>User Feedback</h3>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">No feedback found.</p>
+}
+else
+{
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Feedback</th>
+                <th>Admin Reply</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var f in Model)
+            {
+                <tr>
+                    <td>@f.user?.name</td>
+                    <td>@f.message</td>
+                    <td>
+                        @if (string.IsNullOrEmpty(f.admin_response))
+                        {
+                            <form method="post" asp-action="Reply">
+                                <input type="hidden" name="id" value="@f.feedback_id" />
+                                <textarea name="admin_response"
+                              class="form-control mb-2"
+                              rows="2"
+                              required></textarea>
+                                <button class="btn btn-sm btn-primary">
+                                    Send Reply
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-success">
+                                @f.admin_response
+                            </span>
+                        }
+                    </td>
+                    <td>@f.created_at.ToString("dd MMM yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+</div>

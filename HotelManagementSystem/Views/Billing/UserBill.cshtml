@@ -1,0 +1,156 @@
+﻿@model HotelManagementSystem.Models.Billing
+
+@{
+    ViewData["Title"] = "My Bill";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        background-color: #f7f9fb;
+        font-family: "Poppins", sans-serif;
+    }
+
+    .navbar {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        background: #fff;
+    }
+
+    .navbar-brand img {
+        height: 40px;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="card p-4 shadow">
+
+        <h3 class="text-center">
+            Invoice Of Hotel @Model.booking.hotel.name
+        </h3>
+        <hr />
+
+        <!-- BASIC INFO -->
+        <p><strong>Hotel:</strong> @Model.booking.hotel.name</p>
+        <p><strong>Guest:</strong> @Model.guest_name</p>
+        <p><strong>Room No:</strong> @Model.room_number</p>
+
+        <hr />
+
+        <!-- BOOKING DATE -->
+        <p>
+            <strong>Booking Date:</strong>
+            @Model.bill_date.ToString("dd MMM yyyy, hh:mm tt")
+        </p>
+
+        <!-- ================= STAY DETAILS ================= -->
+        @if (Model.booking.status == "booked")
+        {
+            <!-- BEFORE CHECK-IN -->
+            <p>
+                <strong>Check-in Date:</strong>
+                @Model.booking.check_in?.ToString("dd MMM yyyy")
+            </p>
+
+            <p>
+                <strong>Check-out Date:</strong>
+                @Model.booking.check_out?.ToString("dd MMM yyyy")
+            </p>
+
+            <span class="badge bg-warning text-dark">
+                Pending Check-in
+            </span>
+        }
+        else
+        {
+            <!-- AFTER CHECK-IN -->
+            <p>
+                <strong>Checked in at:</strong>
+                @Model.booking.created_at.ToString("dd MMM yyyy, hh:mm tt")
+            </p>
+
+            
+
+            @* 👇 SHOW ONLY AFTER CHECKOUT *@
+            @if (Model.booking.status == "check_out")
+            {
+                <p>
+                    <strong>Checkout at:</strong>
+                    @Model.bill_date.ToString("dd MMM yyyy, hh:mm tt")
+                </p>
+
+                <span class="badge bg-success">
+                    Stay Completed
+                </span>
+            }
+            else
+            {
+                <span class="badge bg-primary">
+                    Checked In
+                </span>
+            }
+        }
+
+        <hr />
+
+        <!-- PAYMENT INFO -->
+        <p><strong>Total Amount:</strong> ₹@Model.total_amount</p>
+        <p><strong>Payment Type:</strong> @Model.payment_type</p>
+
+        <!-- ================= REFUND LOGIC ================= -->
+        @if (Model.refund_status == "approved")
+        {
+            <div class="alert alert-success mt-3">
+                <strong>Refund Processed Successfully</strong>
+            </div>
+
+            <p class="text-success">
+                <strong>Refund Amount:</strong> ₹@Model.refund_amount
+            </p>
+
+            <p class="text-danger">
+                <strong>Cancellation Charge:</strong> ₹@Model.cancle_charge
+            </p>
+
+            <p>
+                <strong>Final Amount Charged:</strong>
+                ₹@(Model.total_amount - Model.refund_amount)
+            </p>
+
+            <p>
+                <strong>Payment Status:</strong>
+                <span class="badge bg-success">Refunded</span>
+            </p>
+        }
+        else if (Model.refund_status == "pending")
+        {
+            <div class="alert alert-warning mt-3">
+                Refund request is pending approval.
+            </div>
+
+            <p>
+                <strong>Payment Status:</strong>
+                @Model.payment_status
+            </p>
+        }
+        else
+        {
+            <p>
+                <strong>Payment Status:</strong>
+                @Model.payment_status
+            </p>
+        }
+
+        <hr />
+
+        <!-- ACTIONS -->
+        <div class="text-center mt-3">
+            <button onclick="window.print()" class="btn btn-primary">
+                Print
+            </button>
+            <a href="@ViewBag.ReturnUrl" class="btn btn-danger ms-2">
+                Back
+            </a>
+        </div>
+
+    </div>
+</div>

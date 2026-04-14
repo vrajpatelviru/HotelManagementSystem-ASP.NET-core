@@ -1,0 +1,41 @@
+﻿@{
+    ViewData["Title"] = "Feedback";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<style>
+    body {
+        background-color: #f7f9fb;
+        font-family: "Poppins", sans-serif;
+    }
+
+    .navbar {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        background: #fff;
+    }
+
+    .navbar-brand img {
+        height: 40px;
+    }
+</style>
+<div class="container mt-4" style="max-width:600px;">
+    <h3>Send Feedback</h3>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <form method="post">
+        <div class="mb-3">
+            <label class="form-label">Your Feedback</label>
+            <textarea name="message"
+                      class="form-control"
+                      rows="4"
+                      required></textarea>
+        </div>
+
+        <button class="btn btn-primary">Submit</button>
+    </form>
+</div>

@@ -1,0 +1,55 @@
+﻿@model List<HotelManagementSystem.Models.Booking>
+
+@{
+    ViewData["Title"] = "Refund Requests";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h3>Pending Refund Requests</h3>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No pending refund requests.</div>
+    }
+    else
+    {
+        <table class="table table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Hotel</th>
+                    <th>Room</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model)
+                {
+                    <tr>
+                        <td>@b.booking_id</td>
+                        <td>@b.hotel?.name</td>
+                        <td>@b.unit?.room_number</td>
+                        <td>₹@b.total_amount</td>
+                        <td>
+                            <a asp-action="Approve"
+                               asp-route-id="@b.booking_id"
+                               class="btn btn-success btn-sm">
+                                Approve
+                            </a>
+
+                            <a asp-action="Reject"
+                               asp-route-id="@b.booking_id"
+                               class="btn btn-danger btn-sm ms-1">
+                                Reject
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <a href="/admin/dashboard" class="btn btn-secondary">Back</a>
+</div>

@@ -1,0 +1,174 @@
+﻿@model HotelManagementSystem.Models.Billing
+
+@{
+    ViewData["Title"] = "Invoice";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    body {
+        background-color: #f7f9fb;
+        font-family: "Poppins", sans-serif;
+    }
+
+    .invoice-card {
+        border-radius: 10px;
+    }
+
+    .invoice-title {
+        font-weight: 600;
+    }
+
+    .label {
+        font-weight: 500;
+        color: #555;
+    }
+
+    .value {
+        color: #222;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="card p-4 shadow invoice-card">
+
+        <!-- ================= TITLE ================= -->
+        <h3 class="text-center invoice-title">
+            Invoice – @Model.booking.hotel.name
+        </h3>
+        <hr />
+
+        <!-- ================= BASIC DETAILS ================= -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <p>
+                    <span class="label">Guest:</span>
+                    <span class="value">@Model.guest_name</span>
+                </p>
+                <p>
+                    <span class="label">Room No:</span>
+                    <span class="value">@Model.room_number</span>
+                </p>
+            </div>
+
+            <div class="col-md-6 text-md-end">
+                <p>
+                    <span class="label">Booking Created At:</span><br />
+                    <span class="value">
+                        @Model.bill_date.ToString("dd MMM yyyy, hh:mm tt")
+                    </span>
+                </p>
+            </div>
+        </div>
+
+        <hr />
+
+        <!-- ================= STAY DETAILS ================= -->
+        <h5 class="mb-3 center">Stay Details</h5>
+
+       
+
+        <!-- PLANNED DATES (ALWAYS VISIBLE) -->
+        <p>
+            <span class="label">Planned Check-in Date:</span>
+            <span class="value">
+                @Model.booking.check_in?.ToString("dd MMM yyyy")
+            </span>
+        </p>
+
+        <p>
+            <span class="label">Planned Check-out Date:</span>
+            <span class="value">
+                @Model.booking.check_out?.ToString("dd MMM yyyy")
+            </span>
+        </p>
+
+        <hr />
+
+        @if (Model.booking.status == "booked")
+        {
+            <span class="badge bg-warning text-dark">
+                Booked (Pending Check-in)
+            </span>
+        }
+        else
+        {
+            <!-- ACTUAL CHECK-IN -->
+            <p>
+                <span class="label">Checked in at:</span>
+                <span class="value">
+                    @Model.booking.created_at.ToString("dd MMM yyyy, hh:mm tt")
+                </span>
+            </p>
+
+            <!-- CHECKOUT DEADLINE -->
+            <p>
+                <span class="label">Checkout Deadline:</span>
+                @{
+                    var checkoutDeadline =
+                    Model.booking.check_out.Value.Date
+                    .Add(Model.booking.created_at.TimeOfDay);
+                }
+                <span class="value">
+                    @checkoutDeadline.ToString("dd MMM yyyy, hh:mm tt")
+                </span>
+            </p>
+
+            @if (Model.booking.status == "check_out")
+            {
+                <!-- ACTUAL CHECK-OUT -->
+                <p>
+                    <span class="label">Checked out at:</span>
+                    <span class="value">
+                        @Model.bill_date.ToString("dd MMM yyyy, hh:mm tt")
+                    </span>
+                </p>
+
+                <span class="badge bg-success">
+                    Stay Completed
+                </span>
+            }
+            else
+            {
+                <span class="badge bg-primary">
+                    Currently Checked In
+                </span>
+            }
+        }
+
+
+        <hr />
+
+        <!-- ================= PAYMENT SUMMARY ================= -->
+        <h5 class="mb-3">Payment Summary</h5>
+
+        <p>
+            <span class="label">Total Amount:</span>
+            <span class="value">₹@Model.total_amount</span>
+        </p>
+
+        <p>
+            <span class="label">Payment Type:</span>
+            <span class="value">@Model.payment_type</span>
+        </p>
+
+        <p>
+            <span class="label">Payment Status:</span>
+            <span class="badge bg-success">@Model.payment_status</span>
+        </p>
+
+        <hr />
+
+        <!-- ================= ACTIONS ================= -->
+        <div class="text-center mt-3">
+            <button onclick="window.print()" class="btn btn-primary">
+                Print Invoice
+            </button>
+
+            <a href="/admin/dashboard" class="btn btn-outline-secondary ms-2">
+                Back
+            </a>
+        </div>
+
+    </div>
+</div>

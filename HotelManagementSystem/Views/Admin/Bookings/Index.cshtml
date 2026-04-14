@@ -1,0 +1,142 @@
+﻿@{
+    ViewData["Title"] = "Admin Booking";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    // Safely read ViewBag values (avoid runtime dynamic issues)
+    var hotels = ViewBag.Hotels as List<HotelManagementSystem.Models.Hotel> ?? new List<HotelManagementSystem.Models.Hotel>();
+    var rooms = ViewBag.Rooms as List<HotelManagementSystem.Models.Room> ?? new List<HotelManagementSystem.Models.Room>();
+    var units = ViewBag.Units as List<HotelManagementSystem.Models.RoomUnit> ?? new List<HotelManagementSystem.Models.RoomUnit>();
+
+    int selectedHotel = 0;
+    int selectedRoom = 0;
+    int selectedUnit = 0;
+
+    if (ViewBag.SelectedHotel != null)
+    {
+        int.TryParse(ViewBag.SelectedHotel.ToString(), out selectedHotel);
+    }
+    if (ViewBag.SelectedRoom != null)
+    {
+        int.TryParse(ViewBag.SelectedRoom.ToString(), out selectedRoom);
+    }
+    if (ViewBag.SelectedUnit != null)
+    {
+        int.TryParse(ViewBag.SelectedUnit.ToString(), out selectedUnit);
+    }
+}
+
+<div class="container mt-4">
+    <div class="card p-4 shadow">
+        <h3 class="text-center">Admin Booking</h3>
+        <hr />
+
+        <form method="get" action="/admin/bookings">
+            <!-- Hotel Dropdown -->
+            <div class="mb-3">
+                <label>Hotel:</label>
+                <select name="hotel_id" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Select Hotel --</option>
+
+                    @foreach (var h in hotels)
+                    {
+                        <option value="@h.hotel_id" selected="@(selectedHotel == h.hotel_id)">
+                            @h.name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            @if (selectedHotel > 0)
+            {
+                <!-- Room Type -->
+                <div class="mb-3">
+                    <label>Room Type:</label>
+                    <select name="room_id" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Select Room Type --</option>
+                        @foreach (var r in rooms)
+                        {
+                            <option value="@r.room_id" selected="@(r.room_id == selectedRoom)">
+                                @r.type_name - ₹@r.price
+                            </option>
+                        }
+                    </select>
+                </div>
+            }
+
+            @if (selectedRoom > 0)
+            {
+                <!-- Room Units -->
+                <div class="mb-3">
+                    <label>Room Number:</label>
+                    <select name="unit_id" class="form-select" onchange="this.form.submit()">
+                        <option value="">-- Select Room Unit --</option>
+                        @foreach (var u in units)
+                        {
+                            <option value="@u.unit_id" selected="@(u.unit_id == selectedUnit)">
+                                Room No: @u.room_number
+                            </option>
+                        }
+                    </select>
+                </div>
+            }
+        </form>
+
+        <!-- FINAL FORM (POST) -->
+        @if (selectedRoom > 0 && selectedUnit > 0)
+        {
+            <form method="post" action="/admin/booking/add">
+                <input type="hidden" name="hotel_id" value="@selectedHotel" />
+                <input type="hidden" name="room_id" value="@selectedRoom" />
+                <input type="hidden" name="unit_id" value="@selectedUnit" />
+
+                <div class="mb-3">
+                    <label>Guest Name:</label>
+                    <input type="text" name="guest_name" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label>Phone Number:</label>
+                    <input type="text" name="guest_phone" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label>ID Proof:</label>
+                    <input type="text" name="guest_idproof" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label>Check-In Date:</label>
+                    <input type="date" name="check_in" id="check_in" class="form-control" required onclick="this.showPicker()" min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Check-Out Date:</label>
+                    <input type="date" name="check_out" id="check_out" class="form-control" required onclick="this.showPicker()" min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Payment Type:</label>
+                    <select name="payment_type" class="form-select">
+                        <option value="offline">Offline</option>
+                        <option value="online">Online</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-primary">Confirm Booking</button>
+                <a href="/admin/dashboard" class="btn btn-danger">Back</a>
+            </form>
+        }
+    </div>
+</div>
+
+<script>
+    document.getElementById("check_in")?.addEventListener("change", function () {
+        let checkIn = this.value;
+        let checkOut = document.getElementById("check_out");
+
+        checkOut.min = checkIn;
+
+        if (checkOut.value < checkIn) {
+            checkOut.value = checkIn;
+        }
+    });
+</script>

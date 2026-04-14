@@ -1,0 +1,45 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Verify OTP";
+}
+
+<link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="~/css/login.css" rel="stylesheet" />
+
+<div class="container d-flex justify-content-center align-items-center vh-100">
+    <div class="card shadow p-4 rounded-4 login-card">
+
+        <h2 class="text-center mb-4">Verify OTP</h2>
+
+        @* ⚠️ TESTING ONLY (like PHP) *@
+        @if (ViewBag.TestOtp != null)
+        {
+            <div class="alert alert-info text-center">
+                OTP (for testing): <b>@ViewBag.TestOtp</b>
+            </div>
+        }
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+
+        <form asp-action="VerifyOtp" asp-controller="Auth" method="post">
+
+            <div class="mb-3">
+                <label class="form-label">Enter OTP</label>
+                <input type="text"
+                       name="otp"
+                       class="form-control"
+                       placeholder="6-digit OTP"
+                       required />
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 btn-effect">
+                Verify OTP
+            </button>
+
+        </form>
+
+    </div>
+</div>

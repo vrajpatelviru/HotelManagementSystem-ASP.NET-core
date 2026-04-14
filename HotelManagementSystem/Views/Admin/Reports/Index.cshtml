@@ -1,0 +1,193 @@
+﻿@model List<HotelManagementSystem.Models.Billing>
+
+@{
+    ViewData["Title"] = "Revenue Reports";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    decimal totalRevenue = 0;
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">
+        <i class="bi bi-journals"></i> Revenue Reports
+    </h2>
+
+    <!-- FILTER FORM -->
+    <form method="get" class="card p-4 mb-4">
+        <div class="row g-3 align-items-end">
+
+            <!-- HOTEL -->
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Hotel</label>
+                <select name="hotel_id" class="form-select">
+                    <option value="">All Hotels</option>
+                    @foreach (var h in (List<HotelManagementSystem.Models.Hotel>)ViewBag.Hotels)
+                    {
+                        <option value="@h.hotel_id">@h.name</option>
+                    }
+                </select>
+            </div>
+
+            <!-- SOURCE -->
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Source</label>
+                <select name="source" class="form-select">
+                    <option value="">All</option>
+                    <option value="admin">Admin</option>
+                    <option value="user">User</option>
+                </select>
+            </div>
+
+            <!-- REFUND -->
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Refunded</label>
+                <select name="refunded" class="form-select">
+                    <option value="">All</option>
+                    <option value="yes">Yes</option>
+                    <option value="no">No</option>
+                </select>
+            </div>
+
+            <!-- REPORT TYPE -->
+            <div class="col-md-2">
+                <label class="form-label fw-bold">Type</label>
+                <select name="reportType" id="reportType"
+                        class="form-select"
+                        onchange="toggleDateFields()">
+                    <option value="">Select</option>
+                    <option value="yearly">Yearly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="custom">Custom</option>
+                </select>
+            </div>
+
+            <!-- YEAR -->
+            <div class="col-md-2 d-none" id="yearField">
+                <label class="form-label fw-bold">Year</label>
+                <input type="number" name="year" class="form-control"
+                       min="2000" max="2100" />
+            </div>
+
+            <!-- MONTH -->
+            <div class="col-md-2 d-none" id="monthField">
+                <label class="form-label fw-bold">Month</label>
+                <input type="month" name="month" class="form-control" />
+            </div>
+
+            <!-- FROM -->
+            <div class="col-md-2 d-none" id="fromField">
+                <label class="form-label fw-bold">From</label>
+                <input type="date" name="from" class="form-control" />
+            </div>
+
+            <!-- TO -->
+            <div class="col-md-2 d-none" id="toField">
+                <label class="form-label fw-bold">To</label>
+                <input type="date" name="to" class="form-control" />
+            </div>
+
+            <div class="d-flex align-items-center justify-content-center">
+                <!-- GO BUTTON -->
+                <div class="col-md-1 ">
+                    <button class="btn btn-primary w-100 ">Go</button>
+                </div>
+            </div>
+        </div>
+        
+        
+
+
+
+    </form>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger text-center">@ViewBag.Error</div>
+    }
+
+    @if (Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Bill</th>
+                        <th>Hotel</th>
+                        <th>Guest</th>
+                        <th>Paid</th>
+                        <th>Source</th>
+                        <th>Refund</th>
+                        <th>Cancel</th>
+                        <th>Revenue</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model)
+                    {
+                        bool isAdmin = b.booking?.user_id == null;
+                        decimal paid = b.total_amount ?? 0;
+                        decimal revenue =
+                        isAdmin ? paid :
+                        b.refund_status == "approved" ? b.cancle_charge : paid;
+
+                        totalRevenue += revenue;
+
+                        <tr>
+                            <td>@b.bill_id</td>
+                            <td>@b.booking?.hotel?.name</td>
+                            <td>@b.guest_name</td>
+                            <td>₹@paid</td>
+                            <td>
+                                <span class="badge @(isAdmin ? "bg-danger" : "bg-success")">
+                                    @(isAdmin ? "ADMIN" : "USER")
+                                </span>
+                            </td>
+                            <td>@(b.refund_amount > 0 ? $"₹{b.refund_amount}" : "None")</td>
+                            <td>@(b.cancle_charge > 0 ? $"₹{b.cancle_charge}" : "0")</td>
+                            <td class="fw-bold text-primary">₹@revenue</td>
+                            <td>@b.bill_date.ToString("dd MMM yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-end mt-3">
+            <h4>
+                Total Revenue:
+                <span class="text-success">₹@totalRevenue</span>
+            </h4>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center">
+            No records found.
+        </div>
+    }
+</div>
+
+<script>
+    function toggleDateFields() {
+        const type = document.getElementById("reportType").value;
+
+        // Hide all optional fields
+        ["yearField", "monthField", "fromField", "toField"]
+            .forEach(id => document.getElementById(id).classList.add("d-none"));
+
+        if (type === "yearly") {
+            document.getElementById("yearField").classList.remove("d-none");
+        }
+        else if (type === "monthly") {
+            document.getElementById("monthField").classList.remove("d-none");
+        }
+        else if (type === "custom") {
+            document.getElementById("fromField").classList.remove("d-none");
+            document.getElementById("toField").classList.remove("d-none");
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", toggleDateFields);
+</script>
+
+

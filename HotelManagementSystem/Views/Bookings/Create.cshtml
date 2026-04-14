@@ -1,0 +1,86 @@
+﻿@model HotelManagementSystem.Models.Booking
+@using HotelManagementSystem.Models
+
+@{
+    var hotel = ViewBag.Hotel as Hotel;
+    var room = ViewBag.Room as Room;
+    var units = ViewBag.AvailableUnits as List<RoomUnit>;
+}
+<style>
+    body {
+        background-color: #f7f9fb;
+        font-family: "poppins", sans-serif;
+    }
+    /*NAVBAR*/
+    .navbar {
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        background: #fff;
+    }
+
+    .navbar-brand img {
+        height: 40px;
+    }
+</style>
+
+@if (hotel == null || room == null)
+{
+    <div class="alert alert-danger">Invalid booking request.</div>
+    return;
+}
+
+<form asp-action="Create" method="post" class="container mt-4">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" asp-for="hotel_id" value="@hotel.hotel_id"/>
+    <input type="hidden" asp-for="room_id" value="@room.room_id"/>
+
+    <div class="card p-4 shadow">
+        <h3 class="text-center">Confirm Booking</h3>
+        <hr />
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <div>@err.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        <p><strong>Hotel:</strong> @hotel.name</p>
+        <p>
+            <strong>Room:</strong> @room.type_name
+            (₹@room.price / night)
+        </p>
+
+        <div class="mb-3">
+            <label>Guest Name</label>
+            <input asp-for="guest_name" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label>Phone</label>
+            <input asp-for="guest_phone" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label>ID Proof</label>
+            <input asp-for="guest_idproof" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label>Check-In</label>
+            <input asp-for="check_in" type="date" class="form-control" onclick="this.showPicker()" min="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+        </div>
+
+        <div class="mb-3">
+            <label>Check-Out</label>
+            <input asp-for="check_out" type="date" class="form-control" onclick="this.showPicker()" min="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+            Confirm Booking
+        </button>
+    </div>
+</form>

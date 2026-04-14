@@ -1,0 +1,72 @@
+﻿@model List<HotelManagementSystem.Models.Booking>
+
+@{
+    ViewData["Title"] = "Guest Check-In";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2>Guest Check-In</h2>
+
+    @if (TempData["Msg"] != null)
+    {
+        <div class="alert alert-success">@TempData["Msg"]</div>
+    }
+
+    <div class="card p-3 shadow">
+        <!--Search-->
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-md-4">
+                <input type="text"
+                       name="search"
+                       value="@Context.Request.Query["search"]"
+                       class="form-control"
+                       placeholder="Search by Booking ID or Guest Name" />
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100">Search</button>
+            </div>
+
+            <div class="col-md-2">
+                <a href="/admin/checkin" class="btn btn-secondary w-100">
+                    Reset
+                </a>
+            </div>
+        </form>
+
+
+        <table class="table table-bordered mt-3">
+            <thead class="table-light">
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Guest Name</th>
+                    <th>Room No</th>
+                    <th>Check-In</th>
+                    <th>Check-Out</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in Model)
+                {
+                    <tr>
+                        <td>@b.booking_id</td>
+                        <td>@b.guest_name</td>
+                        <td>@b.unit?.room_number</td>
+                        <td>@b.check_in?.ToString("dd-MM-yyyy")</td>
+                        <td>@b.check_out?.ToString("dd-MM-yyyy")</td>
+                        <td>
+                            <form asp-action="DoCheckIn" method="post">
+                                <input type="hidden" name="booking_id" value="@b.booking_id" />
+                                <button class="btn btn-success btn-sm">Check In</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <a href="/admin/dashboard" class="btn btn-danger">Back</a>
+    </div>
+</div>

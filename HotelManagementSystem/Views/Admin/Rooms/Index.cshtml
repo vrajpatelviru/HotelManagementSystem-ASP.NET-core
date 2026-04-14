@@ -1,0 +1,123 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card p-4 shadow-sm">
+
+        <h3 class="text-center mb-4">Room Management</h3>
+
+        @if (TempData["Msg"] != null)
+        {
+            <div class="alert alert-info text-center">
+                @TempData["Msg"]
+            </div>
+        }
+
+        <ul class="nav nav-tabs mb-3">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#update">
+                    Update / Delete Room
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#add">
+                    Add Room
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+
+            <!-- ================= ADD ROOM ================= -->
+            <div class="tab-pane fade" id="add">
+                <form method="POST" enctype="multipart/form-data" action="/admin/rooms/add">
+
+                    <label>Select Hotel</label>
+                    <select name="hotel_id" class="form-select mb-3">
+                        <option value="">-- Select Hotel --</option>
+                        @foreach (var h in ViewBag.Hotels)
+                        {
+                            <option value="@h.hotel_id">@h.name</option>
+                        }
+                    </select>
+
+                    <input type="text" name="type_name" class="form-control mb-3" placeholder="Room Type" />
+                    <input type="number" name="price" class="form-control mb-3" placeholder="Price" />
+                    <input type="number" name="capacity" class="form-control mb-3" placeholder="Capacity" />
+                    <input type="number" name="total_room" class="form-control mb-3" placeholder="Total Rooms" />
+                    <input type="number" name="maintenance_room" value="0" class="form-control mb-3" placeholder="Maintenance Rooms" />
+
+                    <label>Room Image</label>
+                    <input type="file" name="room_image" class="form-control mb-3" />
+
+                    <button class="btn btn-primary w-100">Add Room</button>
+                </form>
+            </div>
+
+            
+            <!-- ================= UPDATE / DELETE ================= -->
+<div class="tab-pane fade show active" id="update">
+
+    <!-- SELECT HOTEL FIRST -->
+    <form method="get" action="/admin/rooms">
+        <label>Select Hotel</label>
+        <select name="hotel_id"
+                class="form-select mb-3"
+                onchange="this.form.submit()">
+
+            <option value="">-- Select Hotel --</option>
+
+            @foreach (var h in ViewBag.Hotels)
+            {
+                            <option value="@h.hotel_id"
+                                    selected="@(ViewBag.SelectedHotel != null && ViewBag.SelectedHotel == h.hotel_id)">
+                                @h.name
+                            </option>
+            }
+        </select>
+    </form>
+
+    <!-- ROOM DROPDOWN (LOADS AFTER HOTEL SELECT) -->
+    @if (ViewBag.SelectedHotel != null)
+    {
+        <form method="POST">
+
+            <label>Select Room</label>
+            <select name="room_id" class="form-select mb-3">
+                <option value="">-- Select Room --</option>
+
+                @foreach (var r in ViewBag.Rooms)
+                {
+                    <option value="@r.room_id">
+                        @r.type_name - ₹@r.price
+                    </option>
+                }
+            </select>
+
+            <input type="text" name="type_name" class="form-control mb-3" placeholder="New Room Type" />
+            <input type="number" name="price" class="form-control mb-3" placeholder="New Price" />
+            <input type="number" name="capacity" class="form-control mb-3" placeholder="New Capacity" />
+
+            <div class="d-flex gap-2">
+                <button type="submit"
+                        formaction="/admin/rooms/update"
+                        class="btn btn-warning w-50">
+                    Update Room
+                </button>
+
+                <button type="submit"
+                        formaction="/admin/rooms/delete"
+                        
+                        class="btn btn-danger w-50">
+                    Delete Room
+                </button>
+            </div>
+
+        </form>
+    }
+</div>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,86 @@
+﻿@{
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <link href="~/css/registration.css" rel="stylesheet" />
+}
+
+<div class="container d-flex justify-content-center align-items-center py-5 vh-100">
+    <div class="card shadow p-4 rounded-4 login-card">
+
+        <h2 class="text-center mb-4">Registration</h2>
+
+        <form asp-action="Register" asp-controller="Auth" method="post">
+
+            @if (ViewBag.Errors is List<string> list && list.Count > 0)
+            {
+                foreach (var error in list)
+                {
+                    <div class="alert alert-danger">@error</div>
+                }
+            }
+
+                <!-- Name -->
+            <div class="mb-2">
+                <label class="form-label">Name</label>
+                <input type="text" class="form-control" name="name" placeholder="Enter name"  />
+            </div>
+
+            <!-- Email -->
+            <div class="mb-2">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" name="email" placeholder="Enter email"  />
+            </div>
+
+            <!-- Phone -->
+            <div class="mb-2">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" class="form-control" name="phone" placeholder="Enter phone number"  />
+            </div>
+
+            <!-- ID Proof -->
+            <div class="mb-2">
+                <label class="form-label">ID Proof Number</label>
+                <input type="text" class="form-control" name="idproof" placeholder="Enter ID proof number"  />
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+
+                <div style="position: relative;">
+                    <input type="password" id="password" name="password" class="form-control" placeholder="Enter password"  />
+
+                    <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
+                       onclick="password.type = password.type==='password' ? 'text':'password'"
+                       style="cursor:pointer; color:black;"></i>
+                </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="mb-3">
+                <label class="form-label">Confirm Password</label>
+
+                <div style="position: relative;">
+                    <input type="password" id="cnfpassword" name="cnfpassword" class="form-control" placeholder="Confirm password"  />
+
+                    <i class="bi bi-eye position-absolute top-50 end-0 translate-middle-y me-3"
+                       onclick="cnfpassword.type = cnfpassword.type==='password' ? 'text':'password'"
+                       style="cursor:pointer;"></i>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 btn-effect">Register</button>
+
+            <div class="text-center mt-3">
+                <p>
+                    Already have an account?
+                    <a asp-controller="Auth" asp-action="Login">Login</a>
+                </p>
+            </div>
+
+        </form>
+
+    </div>
+</div>
